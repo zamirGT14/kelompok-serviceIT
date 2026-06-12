@@ -7,6 +7,9 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Exports\ProductTemplateExport;
+use App\Imports\ProductsImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -117,5 +120,30 @@ class ProductController extends Controller
         $product->update(['is_active' => false]);
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil dinonaktifkan.');
+    }
+
+    /**
+     * Download spareparts import template.
+     */
+    public function downloadTemplate()
+    {
+        return Excel::download(new ProductTemplateExport, 'template_import_sparepart.xlsx');
+    }
+
+    /**
+     * Import spareparts via Excel.
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:10000',
+        ]);
+
+        try {
+            Excel::import(new ProductsImport, $request->file('file'));
+            return redirect()->route('admin.products.index')->with('success', 'Data sparepart berhasil diimport secara massal.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['message' => 'Gagal mengimport data Excel: ' . $e->getMessage()]);
+        }
     }
 }

@@ -22,6 +22,8 @@ Route::prefix('bookings')->name('bookings.')->group(function () {
 Route::resource('technicians', TechnicianController::class);
 
 // Product & Inventory Management (using resource for create/edit Blade support)
+Route::get('/products/export-template', [ProductController::class, 'downloadTemplate'])->name('products.download-template');
+Route::post('/products/import', [ProductController::class, 'import'])->name('products.import');
 Route::resource('products', ProductController::class);
 
 // Reporting & Analytics
