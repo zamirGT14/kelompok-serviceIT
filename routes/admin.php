@@ -7,9 +7,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 
-Route::get('/dashboard', function () {
-    return response()->json(['message' => 'Welcome to the Admin Dashboard']);
-})->name('dashboard');
+Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('dashboard');
 
 // Booking Management
 Route::prefix('bookings')->name('bookings.')->group(function () {
@@ -20,14 +18,15 @@ Route::prefix('bookings')->name('bookings.')->group(function () {
     Route::patch('/{id}/cost', [BookingController::class, 'updateCost'])->name('update-cost');
 });
 
-// Technician Management
-Route::apiResource('technicians', TechnicianController::class);
+// Technician Management (using resource for create/edit Blade support)
+Route::resource('technicians', TechnicianController::class);
 
-// Product & Inventory Management
-Route::apiResource('products', ProductController::class);
+// Product & Inventory Management (using resource for create/edit Blade support)
+Route::resource('products', ProductController::class);
 
 // Reporting & Analytics
 Route::prefix('reports')->name('reports.')->group(function () {
+    Route::get('/', [ReportController::class, 'revenueReport'])->name('index'); // maps to main reports page
     Route::get('/revenue', [ReportController::class, 'revenueReport'])->name('revenue');
     Route::get('/bookings', [ReportController::class, 'bookingReport'])->name('bookings');
     Route::get('/technicians', [ReportController::class, 'technicianReport'])->name('technicians');

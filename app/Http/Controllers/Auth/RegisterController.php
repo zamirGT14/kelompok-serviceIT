@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        return response()->json(['message' => 'Registration form page']);
+        return view('auth.register');
     }
 
     public function register(Request $request)
@@ -35,6 +36,8 @@ class RegisterController extends Controller
         // Automatically create customer profile
         $user->customerProfile()->create();
 
-        return response()->json(['message' => 'Account registered successfully', 'user' => $user]);
+        Auth::login($user);
+
+        return redirect('/dashboard')->with('success', 'Akun Anda berhasil didaftarkan dan Anda otomatis login.');
     }
 }

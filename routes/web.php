@@ -9,9 +9,27 @@ use App\Http\Controllers\Customer\ConsultationController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\ProfileController;
 
+// Public Pages
 Route::get('/', function () {
-    return response()->json(['message' => 'Welcome to IT Service Management System API']);
-});
+    $categories = \App\Models\ServiceCategory::where('is_active', true)->with('services')->get();
+    $products = \App\Models\Product::where('is_active', true)->take(4)->get();
+    return view('welcome', compact('categories', 'products'));
+})->name('home');
+
+Route::get('/services', function () {
+    $categories = \App\Models\ServiceCategory::where('is_active', true)->with('services')->get();
+    return view('public.services', compact('categories'));
+})->name('services');
+
+Route::get('/products', function () {
+    $products = \App\Models\Product::where('is_active', true)->with('category')->paginate(12);
+    return view('public.products', compact('products'));
+})->name('products');
+
+Route::get('/products/{slug}', function ($slug) {
+    $product = \App\Models\Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
+    return view('public.product-detail', compact('product'));
+})->name('product.detail');
 
 // Authentication Routes
 Route::middleware('guest')->group(function () {
@@ -27,13 +45,12 @@ Route::middleware('auth')->post('/logout', [LoginController::class, 'logout'])->
 
 // Customer Portal Routes (Requires Customer Role & Active Status)
 Route::middleware(['auth', 'role:customer', 'active'])->group(function () {
-    Route::get('/dashboard', function () {
-        return response()->json(['message' => 'Welcome to the Customer Dashboard']);
-    })->name('customer.dashboard');
+    Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('customer.dashboard');
 
     // Customer Bookings
     Route::prefix('bookings')->name('customer.bookings.')->group(function () {
         Route::get('/', [BookingController::class, 'index'])->name('index');
+        Route::get('/create', [BookingController::class, 'create'])->name('create');
         Route::get('/{id}', [BookingController::class, 'show'])->name('show');
         Route::post('/', [BookingController::class, 'store'])->name('store');
         Route::post('/{id}/cancel', [BookingController::class, 'cancel'])->name('cancel');
@@ -43,6 +60,7 @@ Route::middleware(['auth', 'role:customer', 'active'])->group(function () {
     // Customer Consultations
     Route::prefix('consultations')->name('customer.consultations.')->group(function () {
         Route::get('/', [ConsultationController::class, 'index'])->name('index');
+        Route::get('/create', [ConsultationController::class, 'create'])->name('create');
         Route::get('/{id}', [ConsultationController::class, 'show'])->name('show');
         Route::post('/', [ConsultationController::class, 'store'])->name('store');
         Route::post('/{id}/message', [ConsultationController::class, 'sendMessage'])->name('message');

@@ -10,7 +10,7 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
-        return response()->json(['message' => 'Login form page']);
+        return view('auth.login');
     }
 
     public function login(Request $request)
@@ -22,10 +22,28 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return response()->json(['message' => 'Authenticated successfully', 'user' => Auth::user()]);
+            
+            $user = Auth::user();
+            
+            if (!$user->is_active) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Akun Anda telah dinonaktifkan.',
+                ]);
+            }
+            
+            if ($user->role === 'admin' || $user->role === 'super_admin') {
+                return redirect()->intended('/admin/dashboard');
+            } elseif ($user->role === 'technician') {
+                return redirect()->intended('/technician/dashboard');
+            } else {
+                return redirect()->intended('/dashboard');
+            }
         }
 
-        return response()->json(['error' => 'The provided credentials do not match our records.'], 401);
+        return back()->withErrors([
+            'email' => 'Email atau password yang Anda masukkan salah.',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
@@ -34,6 +52,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Logged out successfully']);
+        return redirect('/login')->with('success', 'Anda telah berhasil logout.');
     }
 }

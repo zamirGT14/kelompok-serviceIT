@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('shipping_cost', 12, 2)->default(0);
             $table->decimal('discount', 12, 2)->default(0);
             $table->decimal('total', 12, 2);
-            $table->enum('payment_status', ['unpaid', 'uploaded', 'confirmed', 'failed'])->default('unpaid');
+            $table->enum('payment_status', ['unpaid', 'uploaded', 'confirmed', 'failed', 'waiting_verification', 'partial', 'paid'])->default('unpaid');
             $table->enum('shipping_method', ['pickup', 'delivery'])->default('pickup');
             $table->string('shipping_name', 100)->nullable();
             $table->string('shipping_phone', 20)->nullable();

@@ -3,19 +3,28 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
     public function index()
     {
-        // Get all system settings grouped
-        return response()->json(['message' => 'Admin settings list']);
+        $settings = Setting::all()->groupBy('group');
+        return view('admin.settings.index', compact('settings'));
     }
 
     public function update(Request $request)
     {
-        // Bulk save key-value configurations
-        return response()->json(['message' => 'System settings updated successfully']);
+        $request->validate([
+            'settings' => 'required|array',
+            'settings.*' => 'nullable|string',
+        ]);
+
+        foreach ($request->settings as $key => $value) {
+            Setting::where('key', $key)->update(['value' => $value]);
+        }
+
+        return back()->with('success', 'Pengaturan sistem berhasil diperbarui.');
     }
 }

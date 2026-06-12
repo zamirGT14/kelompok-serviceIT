@@ -3,37 +3,119 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\ProductCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // List catalog items with filters
-        return response()->json(['message' => 'Admin Product list']);
+        $query = Product::with('category');
+
+        if ($request->filled('search')) {
+            $query->where(function($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%')
+                  ->orWhere('sku', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $products = $query->latest()->paginate(15)->withQueryString();
+        return view('admin.products.index', compact('products'));
     }
 
-    public function show($id)
+    public function create()
     {
-        // View product details with images and stock log history
-        return response()->json(['message' => "Admin Product detail for ID: {$id}"]);
+        $categories = ProductCategory::where('is_active', true)->get();
+        return view('admin.products.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        // Create new spare part product
-        return response()->json(['message' => 'Product created successfully']);
+        $request->validate([
+            'product_category_id' => 'required|exists:product_categories,id',
+            'sku' => 'required|string|max:50|unique:products,sku',
+            'name' => 'required|string|max:150',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'cost_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'stock_min_threshold' => 'required|integer|min:0',
+            'weight_gram' => 'required|integer|min:0',
+            'is_active' => 'required|boolean',
+        ]);
+
+        Product::create([
+            'product_category_id' => $request->product_category_id,
+            'sku' => $request->sku,
+            'name' => $request->name,
+            'slug' => Str::slug($request->name) . '-' . rand(100, 999),
+            'description' => $request->description,
+            'price' => $request->price,
+            'cost_price' => $request->cost_price,
+            'stock' => $request->stock,
+            'stock_min_threshold' => $request->stock_min_threshold,
+            'weight_gram' => $request->weight_gram,
+            'is_active' => $request->is_active,
+        ]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan.');
+    }
+
+    public function show($id)
+    {
+        return redirect()->route('admin.products.edit', $id);
+    }
+
+    public function edit($id)
+    {
+        $product = Product::findOrFail($id);
+        $categories = ProductCategory::where('is_active', true)->get();
+        return view('admin.products.create', compact('product', 'categories'));
     }
 
     public function update(Request $request, $id)
     {
-        // Update product price, SKU, details, or adjust stock
-        return response()->json(['message' => "Product {$id} updated successfully"]);
+        $product = Product::findOrFail($id);
+
+        $request->validate([
+            'product_category_id' => 'required|exists:product_categories,id',
+            'sku' => 'required|string|max:50|unique:products,sku,' . $product->id,
+            'name' => 'required|string|max:150',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'cost_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'stock_min_threshold' => 'required|integer|min:0',
+            'weight_gram' => 'required|integer|min:0',
+            'is_active' => 'required|boolean',
+        ]);
+
+        $product->update([
+            'product_category_id' => $request->product_category_id,
+            'sku' => $request->sku,
+            'name' => $request->name,
+            'slug' => Str::slug($request->name) . '-' . rand(100, 999),
+            'description' => $request->description,
+            'price' => $request->price,
+            'cost_price' => $request->cost_price,
+            'stock' => $request->stock,
+            'stock_min_threshold' => $request->stock_min_threshold,
+            'weight_gram' => $request->weight_gram,
+            'is_active' => $request->is_active,
+        ]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
-        // Delete or deactivate product
-        return response()->json(['message' => "Product {$id} deactivated"]);
+        $product = Product::findOrFail($id);
+        
+        // Deactivate instead of hard delete
+        $product->update(['is_active' => false]);
+
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil dinonaktifkan.');
     }
 }

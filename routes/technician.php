@@ -5,9 +5,7 @@ use App\Http\Controllers\Technician\JobController;
 use App\Http\Controllers\Technician\ScheduleController;
 use App\Http\Controllers\Technician\ConsultationController;
 
-Route::get('/dashboard', function () {
-    return response()->json(['message' => 'Welcome to the Technician Dashboard']);
-})->name('dashboard');
+Route::get('/dashboard', [JobController::class, 'dashboard'])->name('dashboard');
 
 // Job management
 Route::prefix('jobs')->name('jobs.')->group(function () {
