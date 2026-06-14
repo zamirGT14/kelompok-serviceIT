@@ -36,8 +36,11 @@ class OrderController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'shipping_name' => 'required|string|max:100',
             'shipping_phone' => 'required|string|max:20',
+            'shipping_province' => 'required|exists:provinces,id',
+            'shipping_city' => 'required|exists:regencies,id',
+            'shipping_district' => 'required|exists:districts,id',
+            'shipping_village' => 'required|exists:villages,id',
             'shipping_address' => 'required|string|max:500',
-            'shipping_city' => 'required|string|max:100',
             'shipping_method' => 'required|string|max:50',
             'notes' => 'nullable|string|max:1000',
         ]);
@@ -74,6 +77,11 @@ class OrderController extends Controller
             $discount = 0;
             $total = $subtotal + $shippingCost - $discount;
 
+            $province = \App\Models\Province::findOrFail($request->shipping_province);
+            $regency = \App\Models\Regency::findOrFail($request->shipping_city);
+            $district = \App\Models\District::findOrFail($request->shipping_district);
+            $village = \App\Models\Village::findOrFail($request->shipping_village);
+
             $order = Order::create([
                 'order_number' => 'ORD-' . strtoupper(uniqid()),
                 'customer_id' => auth()->id(),
@@ -86,8 +94,11 @@ class OrderController extends Controller
                 'shipping_method' => $request->shipping_method,
                 'shipping_name' => $request->shipping_name,
                 'shipping_phone' => $request->shipping_phone,
+                'shipping_province' => $province->name,
+                'shipping_city' => $regency->name,
+                'shipping_district' => $district->name,
+                'shipping_village' => $village->name,
                 'shipping_address' => $request->shipping_address,
-                'shipping_city' => $request->shipping_city,
                 'notes' => $request->notes,
             ]);
 

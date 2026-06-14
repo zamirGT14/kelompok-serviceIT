@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(IndoRegionSeeder::class);
+
         // 1. Seed Super Admin
         $superAdmin = User::factory()->superAdmin()->create([
             'name' => 'Super Admin',

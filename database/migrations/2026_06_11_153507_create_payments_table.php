@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('payable_id');
             $table->foreignId('customer_id')->constrained('users')->onDelete('cascade');
             $table->decimal('amount', 12, 2);
-            $table->enum('payment_method', ['transfer_bank', 'qris', 'cash']);
+            $table->string('payment_method');
             $table->enum('status', ['pending', 'uploaded', 'confirmed', 'rejected', 'refunded'])->default('pending');
             $table->string('proof_path', 255)->nullable();
             $table->string('bank_name', 100)->nullable();

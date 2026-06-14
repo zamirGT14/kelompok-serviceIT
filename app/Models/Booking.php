@@ -21,6 +21,8 @@ class Booking extends Model
         'device_model',
         'problem_description',
         'location_type',
+        'district',
+        'village',
         'service_address',
         'scheduled_date',
         'scheduled_time',

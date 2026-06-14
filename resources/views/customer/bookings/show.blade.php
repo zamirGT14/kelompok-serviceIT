@@ -126,7 +126,7 @@
                 @if($booking->location_type === 'on_site')
                     <div class="pt-2">
                         <span class="text-slate-500 block text-xs">Alamat Kunjungan</span>
-                        <span class="text-slate-200 text-sm font-medium">{{ $booking->service_address }}</span>
+                        <span class="text-slate-200 text-sm font-medium">{{ $booking->service_address }}, Kel. {{ $booking->village }}, Kec. {{ $booking->district }}, Samarinda</span>
                     </div>
                 @endif
 

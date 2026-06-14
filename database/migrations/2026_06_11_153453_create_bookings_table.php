@@ -24,6 +24,8 @@ return new class extends Migration
             $table->string('device_model', 100)->nullable();
             $table->text('problem_description');
             $table->enum('location_type', ['in_store', 'on_site']);
+            $table->string('district', 100)->nullable();
+            $table->string('village', 100)->nullable();
             $table->text('service_address')->nullable();
             $table->date('scheduled_date')->nullable();
             $table->string('scheduled_time', 50)->nullable();

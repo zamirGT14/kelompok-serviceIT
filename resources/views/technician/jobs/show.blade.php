@@ -78,7 +78,7 @@
                 @if($job->location_type === 'on_site')
                     <div class="pt-2 border-t border-slate-850">
                         <span class="text-slate-500 block text-xs">Alamat Kunjungan Customer</span>
-                        <span class="text-slate-200 text-sm font-semibold mt-0.5">{{ $job->service_address }}</span>
+                        <span class="text-slate-200 text-sm font-semibold mt-0.5">{{ $job->service_address }}, Kel. {{ $job->village }}, Kec. {{ $job->district }}, Samarinda</span>
                     </div>
                 @endif
 

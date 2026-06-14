@@ -101,8 +101,12 @@
                         <span class="text-slate-200 font-semibold capitalize">{{ str_replace('_', ' ', $order->shipping_method) }}</span>
                     </div>
                     <div>
-                        <span class="text-slate-500 block text-xs">Kota</span>
-                        <span class="text-slate-200 font-semibold">{{ $order->shipping_city }}</span>
+                        <span class="text-slate-500 block text-xs">Kecamatan & Kelurahan</span>
+                        <span class="text-slate-200 font-semibold">Kec. {{ $order->shipping_district }}, Kel. {{ $order->shipping_village }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">Kota & Provinsi</span>
+                        <span class="text-slate-200 font-semibold">{{ $order->shipping_city }}, {{ $order->shipping_province }}</span>
                     </div>
                 </div>
 

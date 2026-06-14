@@ -28,7 +28,8 @@ Route::get('/products', function () {
 
 Route::get('/products/{slug}', function ($slug) {
     $product = \App\Models\Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
-    return view('public.product-detail', compact('product'));
+    $provinces = \App\Models\Province::orderBy('name', 'asc')->get();
+    return view('public.product-detail', compact('product', 'provinces'));
 })->name('product.detail');
 
 // Authentication Routes
@@ -80,5 +81,13 @@ Route::middleware(['auth', 'role:customer', 'active'])->group(function () {
     Route::prefix('profile')->name('customer.profile.')->group(function () {
         Route::get('/', [ProfileController::class, 'show'])->name('show');
         Route::put('/', [ProfileController::class, 'update'])->name('update');
+    });
+
+    // Location Routes
+    Route::prefix('location')->name('location.')->group(function () {
+        Route::get('/regencies/{province_id}', [\App\Http\Controllers\LocationController::class, 'getRegencies'])->name('regencies');
+        Route::get('/districts/{regency_id}', [\App\Http\Controllers\LocationController::class, 'getDistricts'])->name('districts');
+        Route::get('/samarinda/districts', [\App\Http\Controllers\LocationController::class, 'getSamarindaDistricts'])->name('samarinda.districts');
+        Route::get('/villages/{district_id}', [\App\Http\Controllers\LocationController::class, 'getVillages'])->name('villages');
     });
 });

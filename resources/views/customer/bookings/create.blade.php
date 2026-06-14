@@ -104,11 +104,30 @@
                     </div>
                 </div>
 
-                <div id="address_container" class="{{ old('location_type') === 'on_site' ? '' : 'hidden' }}">
-                    <label for="service_address" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Alamat Lengkap Kunjungan</label>
-                    <textarea name="service_address" id="service_address" rows="2"
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none transition-all placeholder-slate-700"
-                        placeholder="Masukkan alamat lengkap rumah/kantor Anda">{{ old('service_address') }}</textarea>
+                <div id="address_container" class="{{ old('location_type') === 'on_site' ? '' : 'hidden' }} space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="district" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Kecamatan (Khusus Samarinda)</label>
+                            <select name="district" id="district"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none transition-all">
+                                <option value="">-- Pilih Kecamatan --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="village" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Kelurahan / Desa</label>
+                            <select name="village" id="village" disabled
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none transition-all disabled:opacity-50">
+                                <option value="">-- Pilih Kelurahan --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="service_address" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Alamat Lengkap Kunjungan</label>
+                        <textarea name="service_address" id="service_address" rows="2"
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none transition-all placeholder-slate-700"
+                            placeholder="Masukkan alamat lengkap rumah/kantor Anda">{{ old('service_address') }}</textarea>
+                    </div>
                 </div>
             </div>
 
@@ -146,7 +165,7 @@
     </form>
 </div>
 
-<!-- Dynamic category -> service filtration -->
+<!-- Dynamic category -> service filtration & dynamic location loading -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const categories = @json($categories);
@@ -155,6 +174,8 @@
         const locationRadios = document.getElementsByName('location_type');
         const addressContainer = document.getElementById('address_container');
         const serviceAddressInput = document.getElementById('service_address');
+        const districtSelect = document.getElementById('district');
+        const villageSelect = document.getElementById('village');
 
         // Filter services on category change
         categorySelect.addEventListener('change', function() {
@@ -185,19 +206,92 @@
             categorySelect.dispatchEvent(new Event('change'));
         }
 
+        // Fetch Samarinda Districts
+        function loadSamarindaDistricts() {
+            fetch('/location/samarinda/districts')
+                .then(response => response.json())
+                .then(data => {
+                    districtSelect.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+                    data.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.id;
+                        option.textContent = district.name;
+                        
+                        if (district.id == "{{ old('district') }}") {
+                            option.selected = true;
+                        }
+                        
+                        districtSelect.appendChild(option);
+                    });
+                    
+                    if (districtSelect.value) {
+                        loadVillages(districtSelect.value);
+                    }
+                })
+                .catch(error => console.error('Error fetching Samarinda districts:', error));
+        }
+
+        // Fetch Villages based on District
+        function loadVillages(districtId) {
+            villageSelect.innerHTML = '<option value="">-- Pilih Kelurahan --</option>';
+            villageSelect.disabled = true;
+
+            if (districtId) {
+                fetch(`/location/villages/${districtId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(village => {
+                            const option = document.createElement('option');
+                            option.value = village.id;
+                            option.textContent = village.name;
+                            
+                            if (village.id == "{{ old('village') }}") {
+                                option.selected = true;
+                            }
+                            
+                            villageSelect.appendChild(option);
+                        });
+                        villageSelect.disabled = false;
+                    })
+                    .catch(error => console.error('Error fetching villages:', error));
+            }
+        }
+
+        districtSelect.addEventListener('change', function() {
+            loadVillages(this.value);
+        });
+
+        // Initialize Samarinda districts loading
+        loadSamarindaDistricts();
+
         // Toggle address display based on location type
         locationRadios.forEach(radio => {
             radio.addEventListener('change', function() {
                 if (this.value === 'on_site') {
                     addressContainer.classList.remove('hidden');
                     serviceAddressInput.setAttribute('required', 'required');
+                    districtSelect.setAttribute('required', 'required');
+                    villageSelect.setAttribute('required', 'required');
                 } else {
                     addressContainer.classList.add('hidden');
                     serviceAddressInput.removeAttribute('required');
+                    districtSelect.removeAttribute('required');
+                    villageSelect.removeAttribute('required');
                     serviceAddressInput.value = '';
+                    districtSelect.value = '';
+                    villageSelect.innerHTML = '<option value="">-- Pilih Kelurahan --</option>';
+                    villageSelect.disabled = true;
                 }
             });
         });
+
+        // Initial setup for required attributes on load
+        const checkedLocation = document.querySelector('input[name="location_type"]:checked');
+        if (checkedLocation && checkedLocation.value === 'on_site') {
+            serviceAddressInput.setAttribute('required', 'required');
+            districtSelect.setAttribute('required', 'required');
+            villageSelect.setAttribute('required', 'required');
+        }
     });
 </script>
 @endsection

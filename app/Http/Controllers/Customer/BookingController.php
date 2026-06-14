@@ -57,10 +57,20 @@ class BookingController extends Controller
             'device_model' => 'nullable|string|max:100',
             'problem_description' => 'required|string|max:2000',
             'location_type' => 'required|in:in_store,on_site',
+            'district' => 'required_if:location_type,on_site|nullable|exists:districts,id',
+            'village' => 'required_if:location_type,on_site|nullable|exists:villages,id',
             'service_address' => 'required_if:location_type,on_site|nullable|string|max:500',
             'scheduled_date' => 'required|date|after:today',
             'scheduled_time' => 'required|string',
         ]);
+
+        $districtName = null;
+        $villageName = null;
+
+        if ($request->location_type === 'on_site') {
+            $districtName = \App\Models\District::findOrFail($request->district)->name;
+            $villageName = \App\Models\Village::findOrFail($request->village)->name;
+        }
 
         $booking = Booking::create([
             'booking_number' => 'BK-' . strtoupper(uniqid()),
@@ -72,6 +82,8 @@ class BookingController extends Controller
             'device_model' => $request->device_model,
             'problem_description' => $request->problem_description,
             'location_type' => $request->location_type,
+            'district' => $districtName,
+            'village' => $villageName,
             'service_address' => $request->service_address,
             'scheduled_date' => $request->scheduled_date,
             'scheduled_time' => $request->scheduled_time,

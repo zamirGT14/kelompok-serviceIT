@@ -21,11 +21,14 @@ return new class extends Migration
             $table->decimal('discount', 12, 2)->default(0);
             $table->decimal('total', 12, 2);
             $table->enum('payment_status', ['unpaid', 'uploaded', 'confirmed', 'failed', 'waiting_verification', 'partial', 'paid'])->default('unpaid');
-            $table->enum('shipping_method', ['pickup', 'delivery'])->default('pickup');
+            $table->string('shipping_method')->default('pickup');
             $table->string('shipping_name', 100)->nullable();
             $table->string('shipping_phone', 20)->nullable();
-            $table->text('shipping_address')->nullable();
+            $table->string('shipping_province', 100)->nullable();
             $table->string('shipping_city', 100)->nullable();
+            $table->string('shipping_district', 100)->nullable();
+            $table->string('shipping_village', 100)->nullable();
+            $table->text('shipping_address')->nullable();
             $table->string('tracking_number', 100)->nullable();
             $table->text('notes')->nullable();
             $table->text('cancelled_reason')->nullable();
