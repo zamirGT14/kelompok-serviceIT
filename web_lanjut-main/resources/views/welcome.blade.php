@@ -13,7 +13,7 @@
                 <span class="bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">Cepat, Aman & Bergaransi</span>
             </h1>
             <p class="text-lg text-slate-450 leading-relaxed max-w-2xl">
-                Kami menyediakan jasa service laptop, komputer, printer, smartphone, dan instalasi jaringan dengan teknisi ahli bersertifikat. Lacak status perbaikan secara langsung dan dapatkan konsultasi gratis!
+                Kami menyediakan jasa service laptop, komputer dan printer dengan teknisi ahli bersertifikat. Lacak status perbaikan secara langsung dan dapatkan konsultasi gratis!
             </p>
             <div class="flex flex-wrap gap-4 pt-4">
                 <a href="{{ route('customer.bookings.create') }}" 
