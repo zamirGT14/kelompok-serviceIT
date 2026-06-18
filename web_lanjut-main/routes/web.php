@@ -12,7 +12,7 @@ use App\Http\Controllers\Customer\ProfileController;
 // Public Pages
 Route::get('/', function () {
     $categories = \App\Models\ServiceCategory::where('is_active', true)->with('services')->get();
-    $products = \App\Models\Product::where('is_active', true)->take(4)->get();
+    $products = \App\Models\Product::where('is_active', true)->with(['category', 'images'])->take(4)->get();
     return view('welcome', compact('categories', 'products'));
 })->name('home');
 
@@ -22,12 +22,12 @@ Route::get('/services', function () {
 })->name('services');
 
 Route::get('/products', function () {
-    $products = \App\Models\Product::where('is_active', true)->with('category')->paginate(12);
+    $products = \App\Models\Product::where('is_active', true)->with(['category', 'images'])->paginate(12);
     return view('public.products', compact('products'));
 })->name('products');
 
 Route::get('/products/{slug}', function ($slug) {
-    $product = \App\Models\Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
+    $product = \App\Models\Product::where('slug', $slug)->where('is_active', true)->with(['category', 'images'])->firstOrFail();
     $provinces = \App\Models\Province::orderBy('name', 'asc')->get();
     return view('public.product-detail', compact('product', 'provinces'));
 })->name('product.detail');

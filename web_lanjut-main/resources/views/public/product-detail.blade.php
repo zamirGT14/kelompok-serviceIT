@@ -18,9 +18,18 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="space-y-6">
-            <div class="aspect-square bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center font-outfit text-slate-700 text-lg font-extrabold shadow shadow-indigo-500/5">
-                NO IMAGE
-            </div>
+            @php
+                $primaryImage = $product->images->where('is_primary', true)->first() ?? $product->images->first();
+            @endphp
+            @if($primaryImage)
+                <div class="aspect-square bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow shadow-indigo-500/5">
+                    <img src="{{ asset('storage/' . $primaryImage->image_path) }}" alt="{{ $product->name }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+            @else
+                <div class="aspect-square bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center font-outfit text-slate-700 text-lg font-extrabold shadow shadow-indigo-500/5">
+                    NO IMAGE
+                </div>
+            @endif
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-md space-y-3">
                 <h3 class="font-outfit font-bold text-slate-100 text-sm uppercase tracking-wider">Deskripsi Produk</h3>

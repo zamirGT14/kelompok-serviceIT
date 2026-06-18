@@ -18,10 +18,19 @@
             @foreach($products as $product)
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md flex flex-col justify-between hover:scale-[1.01] transition-all">
                     <div>
-                        <!-- Image placeholder -->
-                        <div class="aspect-video bg-slate-950 border border-slate-800 rounded-xl mb-4 flex items-center justify-center font-outfit text-xs text-slate-650 font-bold">
-                            NO IMAGE
-                        </div>
+                        @php
+                            $primaryImage = $product->images->where('is_primary', true)->first() ?? $product->images->first();
+                        @endphp
+                        
+                        @if($primaryImage)
+                            <div class="aspect-video bg-slate-950 border border-slate-800 rounded-xl mb-4 overflow-hidden">
+                                <img src="{{ asset('storage/' . $primaryImage->image_path) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                            </div>
+                        @else
+                            <div class="aspect-video bg-slate-950 border border-slate-800 rounded-xl mb-4 flex items-center justify-center font-outfit text-xs text-slate-650 font-bold">
+                                NO IMAGE
+                            </div>
+                        @endif
                         <span class="text-[9px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded capitalize">{{ $product->category->name ?? 'Hardware' }}</span>
                         
                         <h3 class="font-outfit font-bold text-sm text-slate-200 mt-2 hover:text-indigo-400 transition-colors">
