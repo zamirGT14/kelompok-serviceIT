@@ -68,6 +68,14 @@
                             <span class="text-xs text-slate-400 block">Model: {{ $booking->device_model ?? '-' }}</span>
                         </div>
                     </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kategori & Layanan</h3>
+                        <div>
+                            <span class="text-slate-200 font-semibold block">{{ $booking->category->name }}</span>
+                            <span class="text-xs text-slate-400 block mt-0.5">{{ $booking->services_list }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm border-t border-slate-800 pt-4">
@@ -182,42 +190,48 @@
                 </form>
             </div>
 
-            <!-- Update Status -->
+            <!-- Status Info (Read-Only) — Admin hanya melihat status dari teknisi -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-md space-y-4">
-                <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3">Perbarui Status Perbaikan</h2>
-                
-                <form action="{{ route('admin.bookings.update-status', $booking->id) }}" method="POST" class="space-y-3">
-                    @csrf
-                    @method('PATCH')
-                    
-                    <div>
-                        <label for="status" class="block text-xs font-semibold text-slate-400 mb-1.5">Status Baru</label>
-                        <select name="status" id="status" required
-                            class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none">
-                            <option value="pending" {{ $booking->status === 'pending' ? 'selected' : '' }}>PENDING</option>
-                            <option value="confirmed" {{ $booking->status === 'confirmed' ? 'selected' : '' }}>CONFIRMED</option>
-                            <option value="assigned" {{ $booking->status === 'assigned' ? 'selected' : '' }}>ASSIGNED</option>
-                            <option value="in_progress" {{ $booking->status === 'in_progress' ? 'selected' : '' }}>IN PROGRESS</option>
-                            <option value="diagnosing" {{ $booking->status === 'diagnosing' ? 'selected' : '' }}>DIAGNOSING</option>
-                            <option value="repairing" {{ $booking->status === 'repairing' ? 'selected' : '' }}>REPAIRING</option>
-                            <option value="testing" {{ $booking->status === 'testing' ? 'selected' : '' }}>TESTING</option>
-                            <option value="completed" {{ $booking->status === 'completed' ? 'selected' : '' }}>COMPLETED</option>
-                            <option value="cancelled" {{ $booking->status === 'cancelled' ? 'selected' : '' }}>CANCELLED</option>
-                        </select>
+                <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3">Status Perbaikan</h2>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Status Saat Ini:</span>
+                        @php
+                            $sc = [
+                                'pending'     => 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+                                'confirmed'   => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+                                'in_progress' => 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
+                                'diagnosing'  => 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20',
+                                'repairing'   => 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
+                                'testing'     => 'bg-teal-500/10 text-teal-400 border border-teal-500/20',
+                                'completed'   => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                                'cancelled'   => 'bg-red-500/10 text-red-400 border border-red-500/20',
+                            ];
+                            $sc2 = $sc[$booking->status] ?? 'bg-slate-800 text-slate-400';
+                        @endphp
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-full {{ $sc2 }}">
+                            {{ strtoupper(str_replace('_', ' ', $booking->status)) }}
+                        </span>
                     </div>
 
-                    <div>
-                        <label for="notes" class="block text-xs font-semibold text-slate-400 mb-1.5">Catatan Log Perubahan (Opsional)</label>
-                        <textarea name="notes" id="notes" rows="2"
-                            class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
-                            placeholder="Catatan internal perubahan status..."></textarea>
-                    </div>
+                    @php $lastLog = $booking->statusLogs->last(); @endphp
+                    @if($lastLog)
+                        <div class="text-xs text-slate-500 border-t border-slate-800 pt-3">
+                            <span class="block">Terakhir diperbarui oleh:</span>
+                            <span class="text-slate-300 font-semibold">{{ $lastLog->changer->name ?? 'System' }}</span>
+                            <span class="block text-slate-500 mt-0.5">{{ $lastLog->created_at->format('d M Y H:i') }} WIB</span>
+                            @if($lastLog->notes)
+                                <span class="block italic text-slate-400 mt-1">"{{ $lastLog->notes }}"</span>
+                            @endif
+                        </div>
+                    @endif
+                </div>
 
-                    <button type="submit" 
-                        class="w-full bg-gradient-to-r from-indigo-500 to-cyan-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs shadow-md transition-all">
-                        Perbarui Status
-                    </button>
-                </form>
+                <div class="bg-indigo-500/5 border border-indigo-500/20 rounded-xl p-3 text-xs text-indigo-300">
+                    ℹ️ Status perbaikan hanya dapat diperbarui oleh <strong>teknisi</strong> yang ditugaskan.
+                    Admin dapat melihat log perubahan status di bawah.
+                </div>
             </div>
 
             <!-- Cost Breakdown -->

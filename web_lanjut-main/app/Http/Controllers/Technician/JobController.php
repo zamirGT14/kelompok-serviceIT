@@ -53,21 +53,24 @@ class JobController extends Controller
     public function diagnose(Request $request, $id)
     {
         $request->validate([
-            'diagnosis' => 'required|string|max:2000',
-            'parts_cost' => 'nullable|numeric|min:0',
-            'service_cost' => 'nullable|numeric|min:0',
+            'diagnosis'     => 'required|string|max:2000',
+            'diagnosis_fee' => 'nullable|numeric|min:0',
+            'parts_cost'    => 'nullable|numeric|min:0',
+            'service_cost'  => 'nullable|numeric|min:0',
         ]);
         $booking = Booking::where('technician_id', auth()->id())->findOrFail($id);
-        $partsCost = $request->parts_cost ?? 0;
-        $serviceCost = $request->service_cost ?? 0;
+        $diagnosisFee = $request->diagnosis_fee ?? 0;
+        $partsCost    = $request->parts_cost ?? 0;
+        $serviceCost  = $request->service_cost ?? 0;
         $booking->update([
-            'status' => 'diagnosing',
-            'diagnosis' => $request->diagnosis,
-            'parts_cost' => $partsCost,
-            'service_cost' => $serviceCost,
-            'total_cost' => $partsCost + $serviceCost,
+            'status'        => 'diagnosing',
+            'diagnosis'     => $request->diagnosis,
+            'diagnosis_fee' => $diagnosisFee,
+            'parts_cost'    => $partsCost,
+            'service_cost'  => $serviceCost,
+            'total_cost'    => $partsCost + $serviceCost,
         ]);
-        return back()->with('success', 'Diagnosa berhasil disimpan!');
+        return back()->with('success', 'Diagnosa & estimasi biaya berhasil disimpan!');
     }
 
     public function complete(Request $request, $id)
@@ -77,10 +80,38 @@ class JobController extends Controller
         ]);
         $booking = Booking::where('technician_id', auth()->id())->findOrFail($id);
         $booking->update([
-            'status' => 'completed',
+            'status'           => 'completed',
             'solution_applied' => $request->solution_applied,
-            'actual_end_at' => now(),
+            'actual_end_at'    => now(),
         ]);
         return back()->with('success', 'Pekerjaan selesai! Terima kasih.');
     }
+
+    /**
+     * Teknisi memperbarui status perbaikan secara manual.
+     * Status yang bisa dipilih: in_progress, diagnosing, repairing, testing, completed.
+     * Log perubahan otomatis dicatat oleh BookingObserver.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:in_progress,diagnosing,repairing,testing,completed',
+            'notes'  => 'nullable|string|max:500',
+        ]);
+
+        $booking = Booking::where('technician_id', auth()->id())->findOrFail($id);
+
+        // Status completed hanya bisa setelah ada diagnosis
+        if ($request->status === 'completed' && !$booking->diagnosis) {
+            return back()->with('error', 'Harap isi diagnosa terlebih dahulu sebelum menyelesaikan pekerjaan.');
+        }
+
+        $booking->update([
+            'status'      => $request->status,
+            'admin_notes' => $request->notes,
+        ]);
+
+        return back()->with('success', 'Status perbaikan berhasil diperbarui ke: ' . strtoupper(str_replace('_', ' ', $request->status)));
+    }
 }
+

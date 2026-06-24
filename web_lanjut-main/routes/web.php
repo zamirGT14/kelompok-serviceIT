@@ -55,6 +55,8 @@ Route::middleware(['auth', 'role:customer', 'active'])->group(function () {
         Route::get('/{id}', [BookingController::class, 'show'])->name('show');
         Route::post('/', [BookingController::class, 'store'])->name('store');
         Route::post('/{id}/cancel', [BookingController::class, 'cancel'])->name('cancel');
+        Route::post('/{id}/cancel-with-fee', [BookingController::class, 'cancelWithDiagnosisFee'])->name('cancel-with-fee');
+        Route::post('/{id}/payment-proof', [BookingController::class, 'uploadPaymentProof'])->name('payment-proof');
         Route::post('/{id}/review', [BookingController::class, 'addReview'])->name('review');
     });
 

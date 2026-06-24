@@ -150,7 +150,7 @@
                                 <td class="px-6 py-4">{{ $booking->customer->name ?? '-' }}</td>
                                 <td class="px-6 py-4">{{ $booking->device_type }} ({{ $booking->device_brand }})</td>
                                 <td class="px-6 py-4">
-                                    {{ $booking->service->name ?? $booking->category->name }}
+                                    {{ $booking->services_list ?? $booking->category->name }}
                                 </td>
                                 <td class="px-6 py-4">
                                     @php

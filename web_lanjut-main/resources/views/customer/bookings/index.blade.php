@@ -45,7 +45,10 @@
                                     <div class="font-medium text-slate-200">{{ $booking->device_type }}</div>
                                     <div class="text-xs text-slate-500">{{ $booking->device_brand }} {{ $booking->device_model }}</div>
                                 </td>
-                                <td class="px-6 py-4">{{ $booking->category->name }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-slate-200">{{ $booking->category->name }}</div>
+                                    <div class="text-xs text-slate-500">{{ $booking->services_list }}</div>
+                                </td>
                                 <td class="px-6 py-4">
                                     <div>{{ date('d M Y', strtotime($booking->scheduled_date)) }}</div>
                                     <div class="text-xs text-slate-500">{{ $booking->scheduled_time }}</div>

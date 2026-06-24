@@ -99,7 +99,7 @@
                                 <td class="px-6 py-4 font-mono font-semibold text-indigo-400">{{ $booking->booking_number }}</td>
                                 <td class="px-6 py-4">{{ $booking->device_type }} ({{ $booking->device_brand }})</td>
                                 <td class="px-6 py-4">
-                                    {{ $booking->service->name ?? $booking->category->name }}
+                                    {{ $booking->services_list ?? $booking->category->name }}
                                 </td>
                                 <td class="px-6 py-4">
                                     {{ $booking->technician->name ?? 'Mencari Teknisi' }}

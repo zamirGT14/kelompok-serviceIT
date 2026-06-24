@@ -14,15 +14,15 @@
         <div class="flex items-center gap-3">
             @php
                 $statusColors = [
-                    'pending' => 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-                    'confirmed' => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-                    'assigned' => 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
+                    'pending'    => 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+                    'confirmed'  => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+                    'assigned'   => 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
                     'in_progress' => 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
                     'diagnosing' => 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20',
-                    'repairing' => 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
-                    'testing' => 'bg-teal-500/10 text-teal-400 border border-teal-500/20',
-                    'completed' => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-                    'cancelled' => 'bg-red-500/10 text-red-400 border border-red-500/20',
+                    'repairing'  => 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
+                    'testing'    => 'bg-teal-500/10 text-teal-400 border border-teal-500/20',
+                    'completed'  => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                    'cancelled'  => 'bg-red-500/10 text-red-400 border border-red-500/20',
                 ];
                 $color = $statusColors[$booking->status] ?? 'bg-slate-500/10 text-slate-400';
             @endphp
@@ -53,23 +53,22 @@
 
             @php
                 $steps = [
-                    ['key' => 'pending', 'label' => 'Diajukan', 'desc' => 'Menunggu verifikasi'],
-                    ['key' => 'confirmed', 'label' => 'Diterima', 'desc' => 'Booking dikonfirmasi'],
-                    ['key' => 'in_progress', 'label' => 'Proses', 'desc' => 'Sedang diperbaiki'],
-                    ['key' => 'completed', 'label' => 'Selesai', 'desc' => 'Siap diambil / dikirim'],
+                    ['key' => 'pending',   'label' => 'Diajukan', 'desc' => 'Menunggu verifikasi'],
+                    ['key' => 'confirmed', 'label' => 'Diterima',  'desc' => 'Booking dikonfirmasi'],
+                    ['key' => 'in_progress','label' => 'Proses',  'desc' => 'Sedang diperbaiki'],
+                    ['key' => 'completed', 'label' => 'Selesai',  'desc' => 'Siap diambil / dikirim'],
                 ];
 
-                // Determine active index
                 $statusMap = [
-                    'pending' => 0,
-                    'confirmed' => 1,
-                    'assigned' => 2,
-                    'in_progress' => 2,
-                    'diagnosing' => 2,
-                    'repairing' => 2,
-                    'testing' => 2,
-                    'completed' => 3,
-                    'cancelled' => -1,
+                    'pending'      => 0,
+                    'confirmed'    => 1,
+                    'assigned'     => 2,
+                    'in_progress'  => 2,
+                    'diagnosing'   => 2,
+                    'repairing'    => 2,
+                    'testing'      => 2,
+                    'completed'    => 3,
+                    'cancelled'    => -1,
                 ];
                 $activeIndex = $statusMap[$booking->status] ?? 0;
             @endphp
@@ -77,9 +76,9 @@
             @foreach($steps as $index => $step)
                 @php
                     $isCompleted = $activeIndex >= $index && $activeIndex !== -1;
-                    $isCurrent = $activeIndex === $index;
+                    $isCurrent   = $activeIndex === $index;
                     
-                    $dotColor = $isCompleted ? ($isCurrent ? 'bg-indigo-500 ring-4 ring-indigo-500/30' : 'bg-emerald-500') : 'bg-slate-950 border-2 border-slate-800 text-slate-500';
+                    $dotColor  = $isCompleted ? ($isCurrent ? 'bg-indigo-500 ring-4 ring-indigo-500/30' : 'bg-emerald-500') : 'bg-slate-950 border-2 border-slate-800 text-slate-500';
                     $textColor = $isCompleted ? 'text-slate-100' : 'text-slate-500';
                 @endphp
                 <div class="relative z-10 flex flex-col items-center text-center max-w-[150px] flex-grow">
@@ -102,7 +101,7 @@
         <div class="md:col-span-2 space-y-6">
             <!-- Device Info -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-md space-y-4">
-                <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3">Perangkat & Kendala</h2>
+                <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3">Perangkat &amp; Kendala</h2>
                 
                 <div class="grid grid-cols-2 gap-4 text-sm">
                     <div>
@@ -154,6 +153,119 @@
                 </div>
             @endif
 
+            <!-- ===== UPLOAD BUKTI PEMBAYARAN (Full Service) ===== -->
+            @if(in_array($booking->status, ['diagnosing', 'repairing', 'testing', 'completed']) && $booking->payment_status === 'unpaid' && $booking->total_cost > 0)
+                <div class="bg-slate-900 border border-indigo-500/20 rounded-2xl p-6 shadow-md space-y-4">
+                    <h2 class="font-outfit font-bold text-lg text-indigo-400 border-b border-slate-800 pb-3">💳 Pembayaran Biaya Service</h2>
+
+                    <!-- Info rekening -->
+                    <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2 text-xs text-slate-400 leading-relaxed">
+                        <p class="font-bold text-slate-300">💵 Rekening Pembayaran:</p>
+                        <p>Bank BCA &mdash; <strong>1234567890</strong> a.n. PT ITSMS Service</p>
+                        <p>Bank Mandiri &mdash; <strong>0987654321</strong> a.n. PT ITSMS Service</p>
+                    </div>
+
+                    <form action="{{ route('customer.bookings.payment-proof', $booking->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+
+                        <!-- Pilihan jenis pembayaran -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2">Jenis Pembayaran</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label id="lbl-full" class="flex items-center gap-3 bg-slate-950 border-2 border-indigo-500 rounded-xl p-3 cursor-pointer transition-all">
+                                    <input type="radio" name="payment_type" value="full" checked class="accent-indigo-500" id="pay-full" onchange="handlePayType()">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-300">Bayar Penuh</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">Rp {{ number_format($booking->total_cost ?? 0, 0, ',', '.') }}</div>
+                                    </div>
+                                </label>
+                                @if(($booking->diagnosis_fee ?? 0) > 0)
+                                <label id="lbl-diag" class="flex items-center gap-3 bg-slate-950 border-2 border-slate-700 rounded-xl p-3 cursor-pointer transition-all">
+                                    <input type="radio" name="payment_type" value="diagnosis_only" class="accent-cyan-500" id="pay-diag" onchange="handlePayType()">
+                                    <div>
+                                        <div class="text-xs font-bold text-cyan-300">Hanya Biaya Diagnosa</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">Rp {{ number_format($booking->diagnosis_fee ?? 0, 0, ',', '.') }}</div>
+                                    </div>
+                                </label>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="payment_method_booking" class="block text-xs font-semibold text-slate-400 mb-2">Metode Pembayaran</label>
+                                <select name="payment_method" id="payment_method_booking" required
+                                    class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none"
+                                    onchange="toggleBankFieldBooking()">
+                                    <option value="transfer">Bank Transfer</option>
+                                    <option value="qris">QRIS / E-Wallet</option>
+                                    <option value="cash">Cash Langsung</option>
+                                </select>
+                            </div>
+
+                            <div id="bank_container_booking">
+                                <label for="bank_name_booking" class="block text-xs font-semibold text-slate-400 mb-2">Nama Bank / Wallet</label>
+                                <input type="text" name="bank_name" id="bank_name_booking"
+                                    class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
+                                    placeholder="Contoh: BCA, Mandiri, GoPay">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="sender_name_booking" class="block text-xs font-semibold text-slate-400 mb-2">Nama Pengirim Rekening / Wallet</label>
+                            <input type="text" name="sender_name" id="sender_name_booking" required
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
+                                placeholder="Nama sesuai bukti transfer">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2">Foto / Screenshot Bukti Transfer</label>
+                            <input type="file" name="proof_photo" accept="image/*" required
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-md transition-all">
+                            Kirim Bukti Pembayaran
+                        </button>
+                    </form>
+                </div>
+            @endif
+
+            <!-- Riwayat Pembayaran -->
+            @if(isset($booking->payments) && $booking->payments->isNotEmpty())
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-md overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-950 border-b border-slate-800">
+                        <h2 class="font-outfit font-bold text-slate-200 text-sm">Riwayat Pembayaran</h2>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        @foreach($booking->payments as $payment)
+                            <div class="bg-slate-950 border border-slate-850 rounded-xl p-4 flex justify-between items-center text-xs">
+                                <div>
+                                    <div class="font-mono text-indigo-400 font-semibold">{{ $payment->payment_number }}</div>
+                                    <div class="text-slate-400 mt-1">Pengirim: <strong>{{ $payment->sender_name }}</strong>{{ $payment->bank_name ? ' (' . $payment->bank_name . ')' : '' }}</div>
+                                    <div class="text-slate-500 mt-0.5">{{ $payment->created_at->format('d M Y H:i') }} WIB</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-bold text-slate-200 mb-2">Rp {{ number_format($payment->amount, 0, ',', '.') }}</div>
+                                    @php
+                                        $pStatuses = [
+                                            'pending'  => 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+                                            'approved' => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                                            'rejected' => 'bg-red-500/10 text-red-400 border border-red-500/20',
+                                        ];
+                                        $pColor = $pStatuses[$payment->status] ?? 'bg-slate-800 text-slate-400';
+                                    @endphp
+                                    <span class="px-2 py-0.5 font-semibold rounded {{ $pColor }}">
+                                        {{ strtoupper($payment->status) }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Status Logs / Activity History -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-md">
                 <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3 mb-4">Riwayat Aktivitas</h2>
@@ -194,6 +306,12 @@
                 <h2 class="font-outfit font-bold text-lg text-slate-100 border-b border-slate-800 pb-3">Rincian Biaya</h2>
                 
                 <div class="space-y-3 text-sm">
+                    @if(($booking->diagnosis_fee ?? 0) > 0)
+                    <div class="flex justify-between">
+                        <span class="text-cyan-400/80">Biaya Diagnosa:</span>
+                        <span class="text-cyan-300 font-semibold">Rp {{ number_format($booking->diagnosis_fee ?? 0, 0, ',', '.') }}</span>
+                    </div>
+                    @endif
                     <div class="flex justify-between">
                         <span class="text-slate-500">Biaya Service:</span>
                         <span class="text-slate-300 font-medium">Rp {{ number_format($booking->service_cost ?? 0, 0, ',', '.') }}</span>
@@ -212,15 +330,15 @@
                     <span class="text-slate-500 block text-xs mb-2">Status Pembayaran:</span>
                     @php
                         $payColors = [
-                            'unpaid' => 'bg-red-500/10 text-red-400 border border-red-500/20',
+                            'unpaid'               => 'bg-red-500/10 text-red-400 border border-red-500/20',
                             'waiting_verification' => 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-                            'partial' => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-                            'paid' => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                            'partial'              => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+                            'paid'                 => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
                         ];
                         $payColor = $payColors[$booking->payment_status] ?? 'bg-slate-500/10 text-slate-400';
                     @endphp
                     <span class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $payColor }}">
-                        {{ strtoupper($booking->payment_status) }}
+                        {{ strtoupper(str_replace('_', ' ', $booking->payment_status)) }}
                     </span>
                 </div>
             </div>
@@ -246,11 +364,13 @@
                 @endif
             </div>
 
-            <!-- Cancel Action Form -->
+            <!-- ===== CANCEL SECTION ===== -->
+
+            {{-- Pembatalan langsung (sebelum diagnosa) --}}
             @if(in_array($booking->status, ['pending', 'confirmed']))
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-md space-y-4">
+                <div class="bg-slate-900 border border-red-500/20 rounded-2xl p-6 shadow-md space-y-4">
                     <h2 class="font-outfit font-bold text-sm text-red-400 uppercase tracking-wider">Batalkan Booking</h2>
-                    <p class="text-xs text-slate-500">Pembatalan hanya bisa dilakukan jika status masih pending atau terkonfirmasi.</p>
+                    <p class="text-xs text-slate-500">Pembatalan dapat dilakukan gratis selama booking masih pending atau terkonfirmasi.</p>
                     
                     <form action="{{ route('customer.bookings.cancel', $booking->id) }}" method="POST"
                         onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pengajuan booking ini?')">
@@ -264,6 +384,68 @@
                                 Batalkan Booking
                             </button>
                         </div>
+                    </form>
+                </div>
+
+            {{-- Pembatalan dengan biaya diagnosa (setelah teknisi diagnosa) --}}
+            @elseif($booking->status === 'diagnosing' && $booking->payment_status === 'unpaid')
+                <div class="bg-slate-900 border border-orange-500/20 rounded-2xl p-6 shadow-md space-y-4">
+                    <h2 class="font-outfit font-bold text-sm text-orange-400 uppercase tracking-wider">⚠ Batalkan Booking</h2>
+
+                    <div class="bg-orange-500/5 border border-orange-500/20 rounded-xl p-4 text-xs text-orange-300 space-y-1 leading-relaxed">
+                        <p class="font-bold">Perhatian!</p>
+                        <p>Booking sudah memasuki tahap <strong>diagnosa</strong>. Jika Anda membatalkan, Anda tetap wajib membayar <strong>biaya diagnosa</strong> sebesar:</p>
+                        <p class="text-lg font-extrabold text-cyan-400 mt-2">Rp {{ number_format($booking->diagnosis_fee ?? 0, 0, ',', '.') }}</p>
+                    </div>
+
+                    <!-- Info rekening -->
+                    <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-xs text-slate-400">
+                        <p class="font-bold text-slate-300 mb-1">💵 Transfer ke:</p>
+                        <p>BCA &mdash; <strong>1234567890</strong> / Mandiri &mdash; <strong>0987654321</strong></p>
+                        <p class="mt-0.5">a.n. PT ITSMS Service</p>
+                    </div>
+
+                    <form action="{{ route('customer.bookings.cancel-with-fee', $booking->id) }}" method="POST" enctype="multipart/form-data"
+                        onsubmit="return confirm('Anda akan membatalkan booking dan perlu membayar biaya diagnosa. Lanjutkan?')"
+                        class="space-y-3">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Alasan Pembatalan</label>
+                            <input type="text" name="cancelled_reason"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-orange-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
+                                placeholder="Alasan pembatalan...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Metode Pembayaran</label>
+                            <select name="payment_method" required
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-orange-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none"
+                                onchange="toggleBankCancel(this)">
+                                <option value="transfer">Bank Transfer</option>
+                                <option value="qris">QRIS / E-Wallet</option>
+                                <option value="cash">Cash Langsung</option>
+                            </select>
+                        </div>
+                        <div id="bank_cancel_container">
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Bank / Wallet</label>
+                            <input type="text" name="bank_name" id="bank_cancel_name"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-orange-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
+                                placeholder="Contoh: BCA, GoPay">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Pengirim</label>
+                            <input type="text" name="sender_name" required
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-orange-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none placeholder-slate-700"
+                                placeholder="Nama sesuai rekening pengirim">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Bukti Pembayaran Diagnosa</label>
+                            <input type="file" name="proof_photo" accept="image/*" required
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-orange-500/10 hover:bg-orange-500 border border-orange-500 text-orange-400 hover:text-slate-950 font-bold py-2.5 rounded-xl text-xs transition-all">
+                            Batalkan &amp; Kirim Bukti Bayar Diagnosa
+                        </button>
                     </form>
                 </div>
             @endif
@@ -316,4 +498,58 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // Toggle bank field untuk form pembayaran service
+        window.toggleBankFieldBooking = function() {
+            const method = document.getElementById('payment_method_booking');
+            const container = document.getElementById('bank_container_booking');
+            const bankInput = document.getElementById('bank_name_booking');
+            if (!method) return;
+            if (method.value === 'transfer') {
+                container.classList.remove('hidden');
+                bankInput.setAttribute('required', 'required');
+            } else {
+                container.classList.add('hidden');
+                bankInput.removeAttribute('required');
+                bankInput.value = '';
+            }
+        };
+
+        // Toggle label radio pembayaran
+        window.handlePayType = function() {
+            const lblFull = document.getElementById('lbl-full');
+            const lblDiag = document.getElementById('lbl-diag');
+            const payFull = document.getElementById('pay-full');
+            const payDiag = document.getElementById('pay-diag');
+            if (!lblFull) return;
+            if (payFull && payFull.checked) {
+                lblFull.classList.add('border-indigo-500');
+                lblFull.classList.remove('border-slate-700');
+                if (lblDiag) { lblDiag.classList.add('border-slate-700'); lblDiag.classList.remove('border-cyan-500'); }
+            } else {
+                if (lblDiag) { lblDiag.classList.add('border-cyan-500'); lblDiag.classList.remove('border-slate-700'); }
+                lblFull.classList.add('border-slate-700');
+                lblFull.classList.remove('border-indigo-500');
+            }
+        };
+
+        // Toggle bank field untuk form pembatalan dengan diagnosa fee
+        window.toggleBankCancel = function(sel) {
+            const container = document.getElementById('bank_cancel_container');
+            const bankInput = document.getElementById('bank_cancel_name');
+            if (!container) return;
+            if (sel.value === 'transfer') {
+                container.classList.remove('hidden');
+                bankInput.setAttribute('required', 'required');
+            } else {
+                container.classList.add('hidden');
+                bankInput.removeAttribute('required');
+                bankInput.value = '';
+            }
+        };
+    });
+</script>
 @endsection

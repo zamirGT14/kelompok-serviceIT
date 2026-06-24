@@ -14,6 +14,7 @@ Route::prefix('jobs')->name('jobs.')->group(function () {
     Route::post('/{id}/start', [JobController::class, 'start'])->name('start');
     Route::post('/{id}/diagnose', [JobController::class, 'diagnose'])->name('diagnose');
     Route::post('/{id}/complete', [JobController::class, 'complete'])->name('complete');
+    Route::post('/{id}/update-status', [JobController::class, 'updateStatus'])->name('update-status');
 });
 
 // Schedule management

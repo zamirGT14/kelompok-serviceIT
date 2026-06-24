@@ -15,6 +15,7 @@ class Booking extends Model
         'technician_id',
         'service_category_id',
         'service_id',
+        'service_ids',
         'status',
         'device_type',
         'device_brand',
@@ -29,6 +30,7 @@ class Booking extends Model
         'actual_start_at',
         'actual_end_at',
         'diagnosis',
+        'diagnosis_fee',
         'solution_applied',
         'parts_cost',
         'service_cost',
@@ -36,6 +38,7 @@ class Booking extends Model
         'payment_status',
         'admin_notes',
         'cancelled_reason',
+        'cancellation_payment_type',
     ];
 
     protected $casts = [
@@ -45,6 +48,8 @@ class Booking extends Model
         'parts_cost' => 'float',
         'service_cost' => 'float',
         'total_cost' => 'float',
+        'diagnosis_fee' => 'float',
+        'service_ids' => 'array',
     ];
 
     public function customer()
@@ -90,5 +95,22 @@ class Booking extends Model
     public function payments()
     {
         return $this->morphMany(Payment::class, 'payable');
+    }
+
+    /**
+     * Helper to get a string of all selected service names.
+     */
+    public function getServicesListAttribute()
+    {
+        if (!empty($this->service_ids)) {
+            $services = Service::whereIn('id', $this->service_ids)->pluck('name')->toArray();
+            return implode(', ', $services);
+        }
+
+        if ($this->service) {
+            return $this->service->name;
+        }
+
+        return 'General / Diagnosa Umum';
     }
 }

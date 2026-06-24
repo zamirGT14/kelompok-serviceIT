@@ -132,18 +132,19 @@ class BookingController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:pending,confirmed,assigned,in_progress,diagnosing,repairing,testing,completed,cancelled',
-            'notes' => 'nullable|string|max:500',
+            // Admin hanya boleh mengubah ke status admin-level (konfirmasi / pembatalan)
+            // Status perbaikan (in_progress, diagnosing, repairing, testing, completed)
+            // HANYA dapat diubah oleh teknisi melalui halaman job mereka.
+            'status' => 'required|in:pending,confirmed,cancelled',
+            'notes'  => 'nullable|string|max:500',
         ]);
 
         $booking = Booking::findOrFail($id);
-        
+
         $booking->update([
-            'status' => $request->status,
+            'status'      => $request->status,
             'admin_notes' => $request->notes,
         ]);
-
-        // Status logs generated automatically in Observer
 
         return back()->with('success', 'Status booking berhasil diperbarui.');
     }
